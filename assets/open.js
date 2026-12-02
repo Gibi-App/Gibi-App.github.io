@@ -2,6 +2,35 @@
   var params = new URLSearchParams(window.location.search);
   var otp = (params.get('otp') || '').replace(/\D/g, '');
   var type = params.get('type');
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  var appLink = 'intent://' + window.location.host + window.location.pathname +
+    window.location.search + '#Intent;scheme=https;package=com.gibi.gibi;end';
+
+  // A shared-space invite: show its code (letters and digits only).
+  if (type === 'join') {
+    var code = (params.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (code.length !== 8) {
+      document.getElementById('no-code').hidden = false;
+      return;
+    }
+    document.getElementById('join').hidden = false;
+    document.getElementById('join-code').textContent = code;
+    var joinOpen = document.getElementById('join-open');
+    if (isAndroid) {
+      joinOpen.href = appLink;
+    } else {
+      joinOpen.hidden = true;
+    }
+    var joinCopy = document.getElementById('join-copy');
+    joinCopy.addEventListener('click', function () {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(function () {
+          joinCopy.textContent = 'اتنسخ ✓';
+        });
+      }
+    });
+    return;
+  }
 
   if (!otp) {
     document.getElementById('no-code').hidden = false;
@@ -21,10 +50,8 @@
   // Opens the Gibi app on Android if it is installed (same address, so the
   // app picks up the code by itself).
   var openApp = document.getElementById('open-app');
-  var isAndroid = /Android/i.test(navigator.userAgent);
   if (isAndroid) {
-    openApp.href = 'intent://' + window.location.host + window.location.pathname +
-      window.location.search + '#Intent;scheme=https;package=com.gibi.gibi;end';
+    openApp.href = appLink;
   } else {
     openApp.hidden = true;
   }
